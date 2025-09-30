@@ -17,6 +17,7 @@ public class Hospital implements Serializable {
     private final String nombre;
     private final String direccion;
     private final String telefono;
+    private Long id;
     private final List<Departamento> departamentos = new ArrayList<>();
     private final List<Paciente> pacientes = new ArrayList<>();
 
@@ -88,5 +89,8 @@ public class Hospital implements Serializable {
             throw new IllegalArgumentException(mensajeError);
         }
         return valor;
+    }
+    public void setId(Long iden){
+        this.id= iden;
     }
 }

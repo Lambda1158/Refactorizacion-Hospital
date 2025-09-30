@@ -1,17 +1,24 @@
 package org.jcr;//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 import org.jcr.entidades.*;
+import org.jcr.repository.InMemoryRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
+
+        //Creo un nuevo repositorio de memoria para el hospital
+        InMemoryRepository<Hospital> hospitalRepository = new InMemoryRepository<>();
+        InMemoryRepository<Paciente> pacientesRepository = new InMemoryRepository<>();
+        InMemoryRepository<Medico> medicosRepository = new InMemoryRepository<>();
+        InMemoryRepository<Cita> citaRepository = new InMemoryRepository<>();
+
+
+
         System.out.println("===== SISTEMA DE GESTIÓN HOSPITALARIA =====\n");
 
         try {
@@ -20,13 +27,15 @@ public class Main {
 
             // 2. Crear y configurar médicos
             List<Medico> medicos = crearMedicos(hospital);
-
+            medicos.forEach(medico -> {medicosRepository.save(medico);});
             // 3. Registrar pacientes
             List<Paciente> pacientes = registrarPacientes(hospital);
+            pacientes.forEach( paciente -> pacientesRepository.save(paciente));
 
             // 4. Programar citas médicas
             CitaManager citaManager = new CitaManager();
             programarCitas(citaManager, medicos, pacientes, hospital);
+            citaManager.getCitasPorPaciente(pacientes.get(0)).forEach(cita -> {citaRepository.save(cita);});
 
             // 5. Mostrar información del sistema
             mostrarInformacionCompleta(hospital, citaManager);
@@ -40,6 +49,15 @@ public class Main {
             // 8. Mostrar estadísticas finales
             mostrarEstadisticasFinales(hospital);
 
+            // 9. INMEMORYREPOSITORY
+            System.out.println("\n===== In Memory Repository =====");
+            hospitalRepository.save(hospital);
+            Optional<Hospital> hospitalEncontrado = hospitalRepository.findById(1L);
+            hospitalEncontrado.ifPresent(System.out::println);
+            List<Paciente> pacienteEncontrado = pacientesRepository.findAll();
+            pacienteEncontrado.forEach(System.out::println);
+            List<Cita> citaEncontrado = citaRepository.findAll();
+            citaEncontrado.forEach(System.out::println);
             System.out.println("\n===== SISTEMA EJECUTADO EXITOSAMENTE =====");
 
         } catch (Exception e) {

@@ -16,6 +16,7 @@ import java.util.Objects;
 public class Paciente extends Persona implements Serializable {
     private final HistoriaClinica historiaClinica;
     private final String telefono;
+     private Long id;
     private final String direccion;
     @Setter
     private Hospital hospital;
@@ -73,4 +74,7 @@ public class Paciente extends Persona implements Serializable {
         return valor;
     }
 
+    public void setId(Long iden){
+        this.id= iden;
+    }
 }
