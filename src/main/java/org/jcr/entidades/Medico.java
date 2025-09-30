@@ -1,4 +1,9 @@
 package org.jcr.entidades;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -6,29 +11,34 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Getter
+@SuperBuilder
 public class Medico extends Persona implements Serializable {
     private final Matricula matricula;
     private final EspecialidadMedica especialidad;
+    @Setter
     private Departamento departamento;
     private final List<Cita> citas = new ArrayList<>();
 
-    public Medico(String nombre, String apellido, String dni, LocalDate fechaNacimiento,
-                  TipoSangre tipoSangre, String numeroMatricula, EspecialidadMedica especialidad) {
-        super(nombre, apellido, dni, fechaNacimiento, tipoSangre);
-        this.matricula = new Matricula(numeroMatricula);
-        this.especialidad = Objects.requireNonNull(especialidad, "La especialidad no puede ser nula");
+    protected Medico(MedicoBuilder<?, ?> builder) {
+        super(builder);
+        this.matricula = new Matricula(builder.numeroMatricula);
+        this.especialidad = Objects.requireNonNull(builder.especialidad, "La especialidad no puede ser nula");
     }
 
-    public Matricula getMatricula() {
-        return matricula;
-    }
+    public static abstract class MedicoBuilder<C extends Medico, B extends MedicoBuilder<C, B>> extends PersonaBuilder<C, B> {
+        private String numeroMatricula;
+        private EspecialidadMedica especialidad;
 
-    public EspecialidadMedica getEspecialidad() {
-        return especialidad;
-    }
+        public B numeroMatricula(String numeroMatricula) {
+            this.numeroMatricula = numeroMatricula;
+            return self();
+        }
 
-    public Departamento getDepartamento() {
-        return departamento;
+        public B especialidad(EspecialidadMedica especialidad) {
+            this.especialidad = especialidad;
+            return self();
+        }
     }
 
     public void setDepartamento(Departamento departamento) {
@@ -45,13 +55,4 @@ public class Medico extends Persona implements Serializable {
         return Collections.unmodifiableList(new ArrayList<>(citas));
     }
 
-    @Override
-    public String toString() {
-        return "Medico{" +
-                "nombre='" + nombre + '\'' +
-                ", apellido='" + apellido + '\'' +
-                ", especialidad=" + especialidad.getDescripcion() +
-                ", matricula=" + matricula.getNumero() +
-                '}';
-    }
 }

@@ -1,5 +1,9 @@
 package org.jcr.entidades;
 
+import lombok.Builder;
+import lombok.Getter;
+import lombok.ToString;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -7,6 +11,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Getter
+@ToString(exclude = {"paciente"})
+@Builder
 public class HistoriaClinica implements Serializable {
     private final String numeroHistoria;
     private final Paciente paciente;
@@ -15,26 +22,33 @@ public class HistoriaClinica implements Serializable {
     private final List<String> tratamientos = new ArrayList<>();
     private final List<String> alergias = new ArrayList<>();
 
-    public HistoriaClinica(Paciente paciente) {
-        this.paciente = Objects.requireNonNull(paciente, "El paciente no puede ser nulo");
-        this.fechaCreacion = LocalDateTime.now();
+    private HistoriaClinica(HistoriaClinicaBuilder builder) {
+        this.paciente = Objects.requireNonNull(builder.paciente, "El paciente no puede ser nulo");
+        this.fechaCreacion = builder.fechaCreacion != null ? builder.fechaCreacion : LocalDateTime.now();
         this.numeroHistoria = generarNumeroHistoria();
+    }
+
+    public static class HistoriaClinicaBuilder {
+        private Paciente paciente;
+        private LocalDateTime fechaCreacion;
+
+        public HistoriaClinicaBuilder paciente(Paciente paciente) {
+            this.paciente = paciente;
+            return this;
+        }
+
+        public HistoriaClinicaBuilder fechaCreacion(LocalDateTime fechaCreacion) {
+            this.fechaCreacion = fechaCreacion;
+            return this;
+        }
+
+        public HistoriaClinica build() {
+            return new HistoriaClinica(this);
+        }
     }
 
     private String generarNumeroHistoria() {
         return "HC-" + paciente.getDni() + "-" + fechaCreacion.getYear();
-    }
-
-    public String getNumeroHistoria() {
-        return numeroHistoria;
-    }
-
-    public Paciente getPaciente() {
-        return paciente;
-    }
-
-    public LocalDateTime getFechaCreacion() {
-        return fechaCreacion;
     }
 
     public void agregarDiagnostico(String diagnostico) {
@@ -67,12 +81,4 @@ public class HistoriaClinica implements Serializable {
         return Collections.unmodifiableList(alergias);
     }
 
-    @Override
-    public String toString() {
-        return "HistoriaClinica{" +
-                "numeroHistoria='" + numeroHistoria + '\'' +
-                ", paciente=" + paciente.getNombreCompleto() +
-                ", fechaCreacion=" + fechaCreacion +
-                '}';
-    }
 }
